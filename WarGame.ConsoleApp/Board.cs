@@ -16,6 +16,19 @@ public class Board
      }  
      return false; 
     }
+        public Board(int x, int y)
+    {
+        Height = y;
+        Width = x;
+    }
+    public bool IsInside(int x, int y)
+    {
+        if (x >= 0 && x < Width && y >= 0 && y < Height)
+        {
+            return true;
+        }
+        return false;
+    }
 
     public void AddBarrier(int x, int y)
     {

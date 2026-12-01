@@ -9,4 +9,5 @@ public class Barrier
         X = x;
         Y = y;
     }
+    
 }
