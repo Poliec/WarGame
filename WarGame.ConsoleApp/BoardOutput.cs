@@ -5,6 +5,7 @@ public class BoardOutput
     public void Output(Board board, List<Figure> figures)
     {
         Console.Clear();
+        Console.WriteLine("Создание новой игры");
         for (int x = 0; x < board.Width; x++)
         {
             if (x > 9)
@@ -54,7 +55,7 @@ public class BoardOutput
         }     
     }
 
-    public Figure? FindFigure(List<Figure> figures, int x, int y)
+    public static Figure? FindFigure(List<Figure> figures, int x, int y)
     {
         foreach (Figure f in figures)
         {

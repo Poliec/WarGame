@@ -1,5 +1,3 @@
-using System.Numerics;
-
 namespace WarGame.ConsoleApp;
 
 public class Board
