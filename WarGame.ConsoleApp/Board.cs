@@ -1,3 +1,5 @@
+using System.Numerics;
+
 namespace WarGame.ConsoleApp;
 
 public class Board
@@ -16,7 +18,7 @@ public class Board
      }  
      return false; 
     }
-        public Board(int x, int y)
+    public Board(int x, int y)
     {
         Height = y;
         Width = x;
@@ -33,5 +35,25 @@ public class Board
     public void AddBarrier(int x, int y)
     {
         barriers.Add(new Barrier(x,y));
+    }
+
+    public void GenerateBarriers(int count)
+    {
+        Random rnd = new Random();
+        if (count < 0 || count > Width * Height)
+        {
+            Console.WriteLine("Ошибка!!! Число барььеров должно быть не меньше 0 и не больше размеров поля!");
+            return;
+        }
+        while (count != 0)
+        {
+            int rndX = rnd.Next(0, Width);
+            int rndY = rnd.Next(0, Height);
+            if (!IsBlocked(rndX, rndY))
+            {
+                AddBarrier(rndX, rndY);
+                count--;
+            }
+        }
     }
 }
