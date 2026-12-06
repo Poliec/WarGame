@@ -2,7 +2,7 @@ namespace WarGame.ConsoleApp;
 
 public class BoardOutput
 {
-    public void Output(Board board)
+    public void Output(Board board, List<Figure> figures)
     {
         Console.Clear();
         for (int x = 0; x < board.Width; x++)
@@ -28,16 +28,41 @@ public class BoardOutput
             else Console.Write(y);
             for (int x = 0; x < board.Width; x++)
             {
-                if (board.IsBlocked(x,y))
+                Figure? f = FindFigure(figures, x, y);
+                if (f != null)
                 {
-                    Console.BackgroundColor = ConsoleColor.Red;
-                    Console.Write("   ");
+                    Console.ForegroundColor = f.Color;
+                    if (f.IsPlayer)
+                    {
+                        Console.Write(" " + f.Symbol + " ");
+                    }
+                    else Console.Write("[" + f.Symbol + "]");
                     Console.ResetColor();
                 }
-                else Console.Write("   ");
+                else
+                {
+                    if (board.IsBlocked(x, y))
+                    {
+                        Console.BackgroundColor = ConsoleColor.Red;
+                    Console.Write("   ");
+                    Console.ResetColor();
+                    }
+                    else Console.Write("   ");
+                }
             }
             Console.WriteLine();
+        }     
+    }
+
+    public Figure? FindFigure(List<Figure> figures, int x, int y)
+    {
+        foreach (Figure f in figures)
+        {
+            if (f.X == x && f.Y == y && f.HP > 0)
+            {
+                return f;
+            }
         }
-        
+        return null;
     }
 }
