@@ -5,7 +5,7 @@ public class Board
     public int Height { get; set; }
     public int Width { get; set; }
     public List<Barrier> barriers = new List<Barrier>{};
-    public bool IsBlocked(int x, int y)
+    public bool IsBlocked(int x, int y) //узнаем есть ли там преграда
     {
      foreach (Barrier b in barriers)
      {
@@ -21,7 +21,7 @@ public class Board
         Height = y;
         Width = x;
     }
-    public bool IsInside(int x, int y)
+    public bool IsInside(int x, int y) //проверка что преграда внутри поля
     {
         if (x >= 0 && x < Width && y >= 0 && y < Height)
         {
@@ -40,7 +40,7 @@ public class Board
         Random rnd = new Random();
         if (count < 0 || count > Width * Height)
         {
-            Console.WriteLine("Ошибка!!! Число барььеров должно быть не меньше 0 и не больше размеров поля!");
+            Console.WriteLine("Ошибка!!! Число баррьеров должно быть не меньше 0 и не больше размеров поля!");
             return;
         }
         while (count != 0)

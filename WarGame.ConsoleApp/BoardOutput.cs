@@ -6,7 +6,7 @@ public class BoardOutput
     {
         Console.Clear();
         Console.WriteLine("Создание новой игры");
-        for (int x = 0; x < board.Width; x++)
+        for (int x = 0; x < board.Width; x++) //вывод 1 2 3... по горизонтали
         {
             if (x > 9)
             {
@@ -20,7 +20,7 @@ public class BoardOutput
             }
         }
         Console.WriteLine();
-        for (int y = 0; y < board.Height; y++)
+        for (int y = 0; y < board.Height; y++) //вывод 123... по вертикали
         {
             if (y < 10)
             {
@@ -32,7 +32,7 @@ public class BoardOutput
                 Figure? f = FindFigure(figures, x, y);
                 if (f != null)
                 {
-                    Console.ForegroundColor = f.Color;
+                    Console.ForegroundColor = f.Color; //вывод фигур по краям поля
                     if (f.IsPlayer)
                     {
                         Console.Write(" " + f.Symbol + " ");
@@ -42,7 +42,7 @@ public class BoardOutput
                 }
                 else
                 {
-                    if (board.IsBlocked(x, y))
+                    if (board.IsBlocked(x, y)) //преграда = кррасный прямоугольник
                     {
                         Console.BackgroundColor = ConsoleColor.Red;
                     Console.Write("   ");

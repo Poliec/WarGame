@@ -17,38 +17,67 @@
             figures.Add(new Figure(FigureType.Magenta, board.Width - 1, 13, false));
             figures.Add(new Figure(FigureType.Blue, board.Width - 1, 8, false));
 
+            Figure selected = figures[0];
+
             BoardOutput ouyput = new BoardOutput();
-            ouyput.Output(board, figures);
-            int dx = 0;
-            int dy = 0;
-            ConsoleKey key = Console.ReadKey(true).Key;
-            switch (key)
-            {
-                case ConsoleKey.W: case ConsoleKey.UpArrow:
-                    dx += 0;
-                    dy -= 1;
-                    break;
-                case ConsoleKey.A: case ConsoleKey.LeftArrow:
-                    dx -=1;
-                    dy += 0;
-                    break;
-                case ConsoleKey.S: case ConsoleKey.DownArrow:
-                    dx += 0;
-                    dy += 1;
-                    break;
-                case ConsoleKey.D: case ConsoleKey.RightArrow:
-                    dx += 1;
-                    dy += 0;
-                    break;
-            }
             Game games = new Game();
-            bool moved = games.TryMove(board, figures, figures[0], dx, dy);
-            if (moved == false)
+            string message = "";
+            while(true)
             {
-                Console.Write("Туда нельзя!");
+                ouyput.Output(board, figures);
+                Console.Write(message);
+                int dx = 0;
+                int dy = 0;
+                ConsoleKey key = Console.ReadKey(true).Key;
+                if (key == ConsoleKey.Escape)
+                {
+                    break;
+                }
+                switch (key)
+                {
+                    case ConsoleKey.W: case ConsoleKey.UpArrow:
+                        dx = 0;
+                        dy = -1;
+                        break;
+                    case ConsoleKey.A: case ConsoleKey.LeftArrow:
+                        dx = -1;
+                        dy = 0;
+                        break;
+                    case ConsoleKey.S: case ConsoleKey.DownArrow:
+                        dx = 0;
+                        dy = + 1;
+                        break;
+                    case ConsoleKey.D: case ConsoleKey.RightArrow:
+                        dx = +1;
+                        dy = 0;
+                        break;
+                    case ConsoleKey.D1:
+                        selected = figures[0];
+                        message = "Выбрана синяя фигура";
+                        Console.Write(message);
+                        continue;
+                    case ConsoleKey.D2:
+                        selected = figures[1];
+                        message = "Выбрана зеленая фигура";
+                        Console.Write(message);
+                        continue;
+                    case ConsoleKey.D3:
+                        selected = figures[1];
+                        message = "Выбрана розовая фигура";
+                        Console.Write(message);
+                        continue;
+                    default: 
+                        message = "Упс Вы нажали не ту кнопку";
+                        Console.Write(message); 
+                        continue;
+                }
+                bool moved = games.TryMove(board, figures, selected, dx, dy);
+                if (moved == false)
+                {
+                    message = "Туда нельзя!";
+                }
+                else message = "";
             }
-            ouyput.Output(board, figures);
-            Console.ReadKey();
         }
     }
 }
