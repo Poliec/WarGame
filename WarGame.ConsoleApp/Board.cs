@@ -47,8 +47,8 @@ public class Board
         }
         while (count != 0)
         {
-            int rndX = rnd.Next(0, Width);
-            int rndY = rnd.Next(0, Height);
+            int rndX = rnd.Next(1, Width-1);
+            int rndY = rnd.Next(1, Height-1);
             if (!IsBlocked(rndX, rndY))
             {
                 AddBarrier(rndX, rndY);
