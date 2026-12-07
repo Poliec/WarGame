@@ -2,7 +2,7 @@ namespace WarGame.ConsoleApp;
 
 // Расы персонажей. Пассивный навык зависит от расы:
 // Human - быстрее передвигается (2 клетки за ход)
-// Ork   - восстанавливает 15% максимума HP после каждого своего действия
+// Ork   - восстанавливает 5% максимума HP после каждого своего действия
 // Tau   - дальность атаки выше
 public enum Race { Human, Ork, Tau }
 
@@ -30,10 +30,12 @@ public class Figure
         Y = y;
         Race = race;
         IsPlayer = isPlayer;
+        // оба бойца чёрные - расы отличаются только формой фигуры,
+        // чтобы цвета не путались с цветными подборками на поле
+        Color = ConsoleColor.Black;
         switch (race)
         {
             case Race.Human:
-                Color = ConsoleColor.Magenta;
                 Symbol = '◆';
                 MaxHP = 100;
                 Damage = 20;
@@ -41,15 +43,13 @@ public class Figure
                 Speed = 2; // пассивка: быстрое передвижение
                 break;
             case Race.Ork:
-                Color = ConsoleColor.Green;
                 Symbol = '▲';
                 MaxHP = 100;
                 Damage = 20;
                 Range = 2;
-                Speed = 1; // пассивка: регенерация 15% макс HP за ход
+                Speed = 1; // пассивка: регенерация 5% макс HP за ход
                 break;
             case Race.Tau:
-                Color = ConsoleColor.Blue;
                 Symbol = '■';
                 MaxHP = 100;
                 Damage = 20;
@@ -95,6 +95,16 @@ public class Figure
         return Damage;
     }
 
+    // Броня в процентах: розовое усиление даёт +50%
+    public int ArmorPercent()
+    {
+        if (ArmorBuff)
+        {
+            return 50;
+        }
+        return 0;
+    }
+
     // Входящий урон с учётом розовой брони (+50% брони = урон режется вдвое)
     public void ReceiveAttack(int damage)
     {
@@ -115,12 +125,12 @@ public class Figure
         }
     }
 
-    // Пассивка орка: после каждого своего действия восстанавливает 15% максимума HP
+    // Пассивка орка: после каждого своего действия восстанавливает 5% максимума HP
     public void Regenerate()
     {
         if (Race == Race.Ork && IsAlive())
         {
-            Heal(MaxHP * 15 / 100);
+            Heal(MaxHP * 5 / 100);
         }
     }
 

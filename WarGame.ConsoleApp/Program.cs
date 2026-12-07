@@ -1,5 +1,13 @@
 namespace WarGame.ConsoleApp
 {
+    // Чем закончился матч
+    public enum MatchResult
+    {
+        Exit,      // выход из игры совсем (Esc)
+        Surrender, // сдаться и вернуться в меню выбора героя (Q)
+        Restart    // начать матч заново с теми же героями (R)
+    }
+
     public class Program
     {
         const string SaveFile = "savegame.json";
@@ -7,12 +15,23 @@ namespace WarGame.ConsoleApp
         static void Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
-            while (true) // внешний цикл: после матча можно начать новый
+            Random rnd = new Random();
+            while (true)
             {
-                if (!RunMatch()) // false = игрок нажал Esc и вышел
+                Race playerRace = ChooseRace(); // меню выбора героя
+                Race enemyRace = (Race)rnd.Next(0, 3); // компьютеру раса достаётся случайная
+
+                MatchResult result = RunMatch(playerRace, enemyRace);
+                // матч заново: перезапускаем с теми же героями, пока игрок жмёт R
+                while (result == MatchResult.Restart)
+                {
+                    result = RunMatch(playerRace, enemyRace);
+                }
+                if (result == MatchResult.Exit)
                 {
                     break;
                 }
+                // Surrender - сдаться и вернуться в меню выбора героя
             }
         }
 
@@ -25,7 +44,7 @@ namespace WarGame.ConsoleApp
                 Console.WriteLine("ВЫБОР ПЕРСОНАЖА:");
                 Console.WriteLine();
                 Console.WriteLine("1 - Человек  (пассивка: быстрое передвижение, 2 клетки за ход)");
-                Console.WriteLine("2 - Орк      (пассивка: восстановление HP на 15% больше каждый ход)");
+                Console.WriteLine("2 - Орк      (пассивка: восстановление 5% HP после каждого действия)");
                 Console.WriteLine("3 - Тау      (пассивка: повышенная дальность атаки)");
                 Console.WriteLine();
                 Console.Write("Нажми 1, 2 или 3: ");
@@ -39,15 +58,11 @@ namespace WarGame.ConsoleApp
             }
         }
 
-        // Один матч: до трёх раундов. Возвращает true, если игрок хочет новый матч
-        static bool RunMatch()
+        // Один матч: до трёх раундов
+        static MatchResult RunMatch(Race playerRace, Race enemyRace)
         {
-            Random rnd = new Random();
             Board board = new Board(22, 15);
             board.GenerateBarriers(17);
-
-            Race playerRace = ChooseRace();
-            Race enemyRace = (Race)rnd.Next(0, 3); // компьютеру раса достаётся случайная
 
             int playerStartX = 0;
             int playerStartY = board.Height / 2;
@@ -62,7 +77,7 @@ namespace WarGame.ConsoleApp
 
             BoardOutput output = new BoardOutput();
             Game games = new Game();
-            string message = "WASD - движение, Пробел - атака, F5 - сохранить, F9 - загрузить, Esc - выход";
+            string message = "WASD - движение, Пробел - атака, Q - сдаться, R - матч заново, F5 - сохранить, F9 - загрузить, Esc - выход";
 
             while (true)
             {
@@ -70,17 +85,18 @@ namespace WarGame.ConsoleApp
                 Console.WriteLine(message);
                 message = "";
 
-                if (match.IsMatchOver()) // матч закончен: ждём R (новый матч) или Esc (выход)
+                if (match.IsMatchOver()) // матч закончен
                 {
                     if (match.PlayerWonMatch())
                     {
                         Console.WriteLine("ПОБЕДА! Матч за тобой.");
                     }
                     else Console.WriteLine("ПОРАЖЕНИЕ. Матч за врагом.");
-                    Console.WriteLine("R - новый матч, Esc - выход");
+                    Console.WriteLine("R - матч заново, Q - меню выбора героя, Esc - выход");
                     ConsoleKey k = Console.ReadKey(true).Key;
-                    if (k == ConsoleKey.R) return true;
-                    if (k == ConsoleKey.Escape) return false;
+                    if (k == ConsoleKey.R) return MatchResult.Restart;
+                    if (k == ConsoleKey.Q) return MatchResult.Surrender;
+                    if (k == ConsoleKey.Escape) return MatchResult.Exit;
                     continue;
                 }
 
@@ -91,7 +107,11 @@ namespace WarGame.ConsoleApp
                 switch (key)
                 {
                     case ConsoleKey.Escape:
-                        return false;
+                        return MatchResult.Exit;
+                    case ConsoleKey.Q: // сдаться и выйти в меню выбора героя
+                        return MatchResult.Surrender;
+                    case ConsoleKey.R: // начать матч заново с теми же героями
+                        return MatchResult.Restart;
                     case ConsoleKey.W: case ConsoleKey.UpArrow:
                         dx = 0; dy = -1; break;
                     case ConsoleKey.A: case ConsoleKey.LeftArrow:

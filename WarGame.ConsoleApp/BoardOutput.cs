@@ -2,74 +2,89 @@ namespace WarGame.ConsoleApp;
 
 public class BoardOutput
 {
+    const int CellWidth = 4; // ширина клетки, чтобы помещалась надпись "Враг"
+
     public void Output(Board board, List<Figure> figures, List<Pickup> pickups, MatchState match, Figure player, Figure enemy)
     {
         Console.Clear();
         DrawHud(match, player, enemy);
         Console.WriteLine();
-        for (int x = 0; x < board.Width; x++) //вывод 1 2 3... по горизонтали
+        for (int x = 0; x < board.Width; x++) //вывод номеров колонок по горизонтали
         {
-            if (x > 9)
-            {
-                Console.Write(" ");
-                Console.Write(x);
-            }
-            else 
-            {
-                Console.Write("  ");
-                Console.Write(x);
-            }
+            Console.Write($"{x, CellWidth}");
         }
         Console.WriteLine();
-        for (int y = 0; y < board.Height; y++) //вывод 123... по вертикали
+        for (int y = 0; y < board.Height; y++)
         {
-            if (y < 10)
-            {
-                Console.Write(" " + y);
-            }
-            else Console.Write(y);
+            Console.Write($"{y, 2}"); //номер строки по вертикали
             for (int x = 0; x < board.Width; x++)
             {
                 Figure? f = FindFigure(figures, x, y);
                 if (f != null)
                 {
-                    Console.ForegroundColor = f.Color; //вывод фигур
-                    if (f.IsPlayer)
-                    {
-                        Console.Write(" " + f.Symbol + " ");
-                    }
-                    else Console.Write("[" + f.Symbol + "]");
+                    // оба бойца чёрные, отличаются только формой фигуры
+                    Console.ForegroundColor = f.Color;
+                    Console.Write(Cell(" " + f.Symbol + " "));
                     Console.ResetColor();
+                    continue;
                 }
-                else
+                // надписи Ты / Враг над фигурами (на одну клетку выше)
+                string? label = LabelAt(player, enemy, x, y);
+                if (label != null)
                 {
-                    Pickup? p = FindPickup(pickups, x, y);
-                    if (p != null) //подборка = цветной кружок
-                    {
-                        Console.ForegroundColor = p.Color();
-                        Console.Write(" " + p.Symbol() + " ");
-                        Console.ResetColor();
-                    }
-                    else if (board.IsBlocked(x, y)) //преграда = красный прямоугольник
-                    {
-                        Console.BackgroundColor = ConsoleColor.Red;
-                        Console.Write("   ");
-                        Console.ResetColor();
-                    }
-                    else Console.Write("   ");
+                    Console.ForegroundColor = ConsoleColor.White;
+                    Console.Write(Cell(label));
+                    Console.ResetColor();
+                    continue;
                 }
+                Pickup? p = FindPickup(pickups, x, y);
+                if (p != null) //подборка = цветной кружок
+                {
+                    Console.ForegroundColor = p.Color();
+                    Console.Write(Cell(" " + p.Symbol() + " "));
+                    Console.ResetColor();
+                    continue;
+                }
+                if (board.IsBlocked(x, y)) //преграда = красный прямоугольник
+                {
+                    Console.BackgroundColor = ConsoleColor.Red;
+                    Console.Write(Cell(""));
+                    Console.ResetColor();
+                    continue;
+                }
+                Console.Write(Cell(""));
             }
             Console.WriteLine();
         }
     }
 
-    // Счёт сверху: очки матча, номер раунда, убийства в раунде, HP и усиления
+    // Дополнить текст пробелами до ширины клетки
+    private string Cell(string text)
+    {
+        return text.PadRight(CellWidth);
+    }
+
+    // Надпись над бойцом, если клетка свободна и не на верхнем краю поля
+    private string? LabelAt(Figure player, Figure enemy, int x, int y)
+    {
+        if (player.IsAlive() && player.X == x && player.Y - 1 == y)
+        {
+            return "Ты";
+        }
+        if (enemy.IsAlive() && enemy.X == x && enemy.Y - 1 == y)
+        {
+            return "Враг";
+        }
+        return null;
+    }
+
+    // Счёт сверху: очки матча, номер раунда, убийства в раунде, HP, атака и броня
     private void DrawHud(MatchState match, Figure player, Figure enemy)
     {
         Console.WriteLine($"МАТЧ (до {MatchState.PointsToWin} очков): ты {match.PlayerPoints} : {match.EnemyPoints} враг");
         Console.WriteLine($"Раунд {match.RoundNumber} (для победы нужно убийств: {match.KillsNeeded()}): убийства ты {match.PlayerKills} : {match.EnemyKills} враг");
-        Console.WriteLine($"Ты ({player.RaceName()}):   {HpBar(player)}  {player.HP}/{player.MaxHP} HP{BuffText(player)}");
-        Console.WriteLine($"Враг ({enemy.RaceName()}): {HpBar(enemy)}  {enemy.HP}/{enemy.MaxHP} HP{BuffText(enemy)}");
+        Console.WriteLine($"Ты ({player.RaceName()}):   {HpBar(player)}  {player.HP}/{player.MaxHP} HP  Атака: {player.EffectiveDamage()}  Броня: {player.ArmorPercent()}%{BuffText(player)}");
+        Console.WriteLine($"Враг ({enemy.RaceName()}): {HpBar(enemy)}  {enemy.HP}/{enemy.MaxHP} HP  Атака: {enemy.EffectiveDamage()}  Броня: {enemy.ArmorPercent()}%{BuffText(enemy)}");
     }
 
     private string HpBar(Figure f)

@@ -102,6 +102,15 @@ public sealed class CombatTests
         Assert.AreEqual(90, f.HP); // 20 / 2 = 10 урона
     }
 
+    [TestMethod]
+    public void ArmorPercent_ReflectsBuff()
+    {
+        Figure f = new Figure(Race.Human, 0, 0, true);
+        Assert.AreEqual(0, f.ArmorPercent()); // без усиления брони нет
+        f.ArmorBuff = true;
+        Assert.AreEqual(50, f.ArmorPercent()); // розовая подборка: +50% к броне
+    }
+
     // ---------- Хилка ----------
 
     [TestMethod]
@@ -127,12 +136,12 @@ public sealed class CombatTests
     // ---------- Пассивки ----------
 
     [TestMethod]
-    public void OrkRegen_Restores15PercentOfMaxHp()
+    public void OrkRegen_Restores5PercentOfMaxHp()
     {
         Figure ork = new Figure(Race.Ork, 0, 0, true);
         ork.HP = 50;
         ork.Regenerate();
-        Assert.AreEqual(65, ork.HP); // 15% от 100 = 15
+        Assert.AreEqual(55, ork.HP); // 5% от 100 = 5
     }
 
     [TestMethod]
