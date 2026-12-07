@@ -59,7 +59,8 @@ namespace WarGame.ConsoleApp
                         {
                             message = "Никого в зоне атаки";
                         }
-                        else message = "Атака!";
+                        else {message = "Атака!";
+                        games.ComputerMove(board, figures);}
                         continue;
                     case ConsoleKey.D1:
                         selected = figures[0];
@@ -106,7 +107,8 @@ namespace WarGame.ConsoleApp
                 {
                     message = "Туда нельзя!";
                 }
-                else message = "";
+                else {message = "";
+                games.ComputerMove(board, figures);}
             }
         }
     }

@@ -1,6 +1,10 @@
+using System.Runtime.InteropServices;
+using WarGame.ConsoleApp;
+
 namespace WarGame.ConsoleApp;
 public class Game
 {
+    private Random rnd = new Random();
     public bool TryMove(Board board, List<Figure> figures, Figure f, int dx, int dy)
     {
         int newX = f.X + dx;
@@ -42,5 +46,40 @@ public class Game
             return true;
         }
         return false;
+    }
+    public void ComputerMove(Board board, List<Figure> figures)
+    {
+        List<Figure> compFigures = new List<Figure>{}; //собрать живые фигуры компьютера
+        foreach (Figure f in figures)
+        {
+            if (!f.IsPlayer && f.IsAlive())
+            {
+                compFigures.Add(f);
+            }
+        }
+        if (compFigures.Count == 0) //если ходить некем, выйти
+        {
+            return;
+        }
+        int attempts = 0; //пробовать сходить, не больше 20 раз
+        while (attempts < 20)
+        {
+            Figure choosen = compFigures[rnd.Next(0, compFigures.Count)]; //случайная фигура
+            int dir = rnd.Next(0, 4); //случайное направление 0..3
+            int dx = 0;
+            int dy = 0;
+            switch (dir)
+            {
+                case 0: dy = -1; break;
+                case 1: dy = 1; break;
+                case 2: dx = -1; break;
+                case 3: dx = 1; break;
+            }
+            if (TryMove(board, figures, choosen, dx, dy))
+            {
+                return;
+            }
+            attempts++;
+        }
     }
 }
