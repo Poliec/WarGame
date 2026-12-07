@@ -51,6 +51,14 @@
                         dx = +1;
                         dy = 0;
                         break;
+                    case ConsoleKey.Spacebar:
+                        bool attacked = games.TryAttack(board, figures, selected);
+                        if (attacked == false)
+                        {
+                            message = "Никого в зоне атаки";
+                        }
+                        else message = "Атака!";
+                        continue;
                     case ConsoleKey.D1:
                         selected = figures[0];
                         message = "Выбрана синяя фигура";
@@ -62,7 +70,7 @@
                         Console.Write(message);
                         continue;
                     case ConsoleKey.D3:
-                        selected = figures[1];
+                        selected = figures[2];
                         message = "Выбрана розовая фигура";
                         Console.Write(message);
                         continue;
