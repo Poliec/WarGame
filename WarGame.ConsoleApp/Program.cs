@@ -1,7 +1,9 @@
-﻿namespace WarGame.ConsoleApp
+namespace WarGame.ConsoleApp
 {
     public class Program
     {
+        const string SaveFile = "savegame.json";
+
         static void Main(string[] args)
         {
             Console.OutputEncoding = System.Text.Encoding.UTF8;
@@ -64,6 +66,26 @@
                     case ConsoleKey.D3:
                         selected = figures[1];
                         message = "Выбрана розовая фигура";
+                        Console.Write(message);
+                        continue;
+                    case ConsoleKey.F5: //сохранение игры в JSON
+                        SaveManager.Save(SaveFile, board, figures);
+                        message = "Игра сохранена";
+                        Console.Write(message);
+                        continue;
+                    case ConsoleKey.F9: //загрузка игры из JSON
+                        var loaded = SaveManager.Load(SaveFile);
+                        if (loaded != null)
+                        {
+                            board = loaded.Value.board;
+                            figures = loaded.Value.figures;
+                            if (figures.Count > 0)
+                            {
+                                selected = figures[0];
+                            }
+                            message = "Игра загружена";
+                        }
+                        else message = "Сохранение не найдено";
                         Console.Write(message);
                         continue;
                     default: 
