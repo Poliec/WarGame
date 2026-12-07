@@ -31,12 +31,29 @@ public sealed class SaveManagerTests
         board.AddBarrier(10, 3);
         List<Figure> figures = new List<Figure>
         {
-            new Figure(FigureType.Blue, 0, 3, true),
-            new Figure(FigureType.Magenta, 21, 8, false)
+            new Figure(Race.Ork, 0, 3, true),
+            new Figure(Race.Tau, 21, 8, false)
         };
         figures[0].HP = 35; // подбитая фигура - проверяем, что HP сохраняется
+        figures[0].AttackBuff = true; // и усиления тоже
+        figures[1].ArmorBuff = true;
 
-        SaveManager.Save(tempFile, board, figures);
+        List<Pickup> pickups = new List<Pickup>
+        {
+            new Pickup(PickupType.Heal, 3, 3),
+            new Pickup(PickupType.AttackBoost, 7, 7)
+        };
+
+        MatchState match = new MatchState
+        {
+            PlayerPoints = 1,
+            EnemyPoints = 0,
+            RoundNumber = 2,
+            PlayerKills = 1,
+            EnemyKills = 0
+        };
+
+        SaveManager.Save(tempFile, board, figures, pickups, match);
         var loaded = SaveManager.Load(tempFile);
 
         Assert.IsNotNull(loaded);
@@ -47,17 +64,31 @@ public sealed class SaveManagerTests
         Assert.IsTrue(loaded.Value.board.IsBlocked(10, 3));
 
         Assert.HasCount(2, loaded.Value.figures);
-        Figure blue = loaded.Value.figures[0];
-        Assert.AreEqual(FigureType.Blue, blue.Type);
-        Assert.AreEqual(0, blue.X);
-        Assert.AreEqual(3, blue.Y);
-        Assert.IsTrue(blue.IsPlayer);
-        Assert.AreEqual(35, blue.HP);
+        Figure ork = loaded.Value.figures[0];
+        Assert.AreEqual(Race.Ork, ork.Race);
+        Assert.AreEqual(0, ork.X);
+        Assert.AreEqual(3, ork.Y);
+        Assert.IsTrue(ork.IsPlayer);
+        Assert.AreEqual(35, ork.HP);
+        Assert.IsTrue(ork.AttackBuff);
+        Assert.IsFalse(ork.ArmorBuff);
 
         Figure enemy = loaded.Value.figures[1];
-        Assert.AreEqual(FigureType.Magenta, enemy.Type);
+        Assert.AreEqual(Race.Tau, enemy.Race);
         Assert.IsFalse(enemy.IsPlayer);
-        Assert.AreEqual(80, enemy.HP); // статы по умолчанию из конструктора
+        Assert.AreEqual(100, enemy.HP); // статы по умолчанию из конструктора
+        Assert.IsTrue(enemy.ArmorBuff);
+        Assert.AreEqual(4, enemy.Range); // дальность тау сохраняется из конструктора
+
+        Assert.HasCount(2, loaded.Value.pickups);
+        Assert.AreEqual(PickupType.Heal, loaded.Value.pickups[0].Type);
+        Assert.AreEqual(3, loaded.Value.pickups[0].X);
+
+        Assert.AreEqual(1, loaded.Value.match.PlayerPoints);
+        Assert.AreEqual(0, loaded.Value.match.EnemyPoints);
+        Assert.AreEqual(2, loaded.Value.match.RoundNumber);
+        Assert.AreEqual(1, loaded.Value.match.PlayerKills);
+        Assert.AreEqual(0, loaded.Value.match.EnemyKills);
     }
 
     [TestMethod]
